@@ -1,0 +1,180 @@
+---
+title: "Tarea 15 - Dimensiones Espaciales Avanzadas y Referenciación Lineal (Z, M)"
+author: "Viviana Andrea Peña Gonzalez"
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+  pdf:
+    toc: true
+    number-sections: true
+---
+
+# Introducción
+
+Este documento desarrolla una práctica sintética sobre dimensiones espaciales avanzadas y referenciación lineal. El capítulo base parte de una idea central: las geometrías usadas en SIG no se limitan al plano bidimensional `XY`. Para representar infraestructura vial, redes hídricas, eventos sobre rutas o fenómenos con altitud, el estándar Simple Features permite incorporar las dimensiones `Z` y `M`.
+
+La dimensión `Z` representa una cota espacial, como altitud o profundidad. La dimensión `M` representa una medida asociada al vértice, como kilometraje, tiempo de captura o abscisa lineal. En sistemas de infraestructura, esta medida permite ubicar eventos puntuales y tramos sin fragmentar físicamente la línea base.
+
+# Dimensiones XY, XYZ, XYM y XYZM
+
+Las combinaciones posibles son `XY`, `XYZ`, `XYM` y `XYZM`. La diferencia conceptual es importante: `Z` se interpreta como una dimensión espacial vertical, mientras que `M` no es una coordenada espacial, sino una medida paramétrica usada para referenciación lineal.
+
+![](figures/dimensiones_xy_xyz_xym_xyzm.png)
+
+En un proyecto vial, por ejemplo, un punto puede tener coordenadas planas `X` y `Y`, una elevación `Z` y una medida `M` correspondiente al kilometraje acumulado sobre el eje de la vía.
+
+# Creación e inspección de puntos 2D y 3D en Python
+
+En Python, `Shapely` maneja de forma directa geometrías 2D y 3D. La propiedad `has_z` permite verificar si una geometría contiene una tercera coordenada.
+
+```python
+from shapely.geometry import Point
+
+p_2d = Point(10, 20)
+p_3d = Point(1001200.0, 1002300.0, 2560.0)
+
+print(f"Punto 2D: {p_2d} | ¿Tiene Z?: {p_2d.has_z}")
+print(f"Punto 3D: {p_3d} | ¿Tiene Z?: {p_3d.has_z}")
+
+if p_3d.has_z:
+    print(f"Elevación extraída: {p_3d.z} msnm")
+```
+
+Salida esperada:
+
+```text
+Punto 2D: POINT (10 20) | ¿Tiene Z?: False
+Punto 3D: POINT Z (1001200 1002300 2560) | ¿Tiene Z?: True
+Elevación extraída: 2560.0 msnm
+```
+
+# Limitación del eje M en Shapely
+
+Aunque `Shapely` permite crear geometrías `XYZ`, no maneja de forma nativa la dimensión `M`. Por esa razón, en ejercicios de referenciación lineal se puede usar temporalmente el eje `Z` como si fuera una medida `M`. Esta solución es práctica para análisis controlados, pero debe declararse para no confundir altitud con kilometraje.
+
+```python
+from shapely.geometry import LineString
+
+# Tramo NQS: M inicial = 1000 m, M final = 2000 m.
+ruta_nqs = LineString([
+    (1001000, 1002000, 1000),
+    (1001500, 1002500, 2000)
+])
+
+punto_interp = ruta_nqs.interpolate(0.4, normalized=True)
+print(punto_interp)
+print(punto_interp.z)
+```
+
+Salida esperada:
+
+```text
+POINT Z (1001200 1002200 1400)
+1400.0
+```
+
+![](figures/interpolacion_lrs.png)
+
+El punto interpolado al 40% del eje tiene una medida estimada de 1400 m porque se ubica entre `M=1000` y `M=2000`.
+
+# Geometrías 4D con WKT ISO y OGR
+
+Cuando se requiere persistencia real de `XYZM`, el enfoque más robusto en Python es crear la geometría usando WKT ISO con el prefijo `ZM` y procesarla con OGR/GDAL. Este enfoque conserva explícitamente la altitud y la medida.
+
+```python
+from osgeo import ogr
+
+x, y, z, m = 1001200.0, 1002300.0, 2560.0, 10.5
+wkt_dinamico = f"POINT ZM ({x} {y} {z} {m})"
+
+punto_4d = ogr.CreateGeometryFromWkt(wkt_dinamico)
+
+print(punto_4d.ExportToIsoWkt())
+print(punto_4d.GetCoordinateDimension())
+print(punto_4d.IsMeasured())
+print(punto_4d.GetZ(), punto_4d.GetM())
+```
+
+Salida esperada:
+
+```text
+POINT ZM (1001200 1002300 2560 10.5)
+3
+1
+2560.0 10.5
+```
+
+![](figures/punto_xyzm.png)
+
+# Referenciación lineal
+
+La referenciación lineal permite ubicar eventos sobre una línea usando una medida acumulada. En vez de almacenar un bache, una señal o un tramo de mantenimiento solo por coordenadas, se registra su posición sobre el eje, por ejemplo `K1+550` o `M=1550`.
+
+```python
+m_inicio, m_fin = 1000, 2000
+rango_m = m_fin - m_inicio
+
+# Evento puntual en M=1550
+frac_puntual = (1550 - m_inicio) / rango_m
+punto_evento_puntual = ruta_nqs.interpolate(frac_puntual, normalized=True)
+
+# Evento lineal entre M=1600 y M=1750
+f_ini = (1600 - m_inicio) / rango_m
+f_fin = (1750 - m_inicio) / rango_m
+segmento_evento_lineal = LineString([
+    ruta_nqs.interpolate(f_ini, normalized=True),
+    ruta_nqs.interpolate(f_fin, normalized=True)
+])
+```
+
+La ventaja metodológica es que el eje de la vía se conserva como una sola geometría base. Los eventos se almacenan como registros asociados a medidas de inicio y fin. Esto evita duplicar o cortar la geometría original cada vez que aparece un nuevo atributo.
+
+# Segmentación dinámica y offset lateral
+
+La segmentación dinámica ubica tramos o puntos sobre un eje medido. Cuando el evento no ocurre exactamente sobre el eje central, puede representarse con un desplazamiento lateral u offset. En Shapely, `offset_curve()` genera una geometría paralela a una distancia definida.
+
+```python
+segmento_offset = segmento_evento_lineal.offset_curve(100)
+```
+
+![](figures/segmentacion_dinamica_offset.png)
+
+En este ejemplo se representa un tramo principal de la NQS, un evento puntual en `M=1550`, un punto interpolado al 40% y un evento lineal entre `M=1600` y `M=1750`. El offset permite separar visualmente el evento de la línea base sin modificar la geometría vial original.
+
+# Formato de coordenadas para mapas técnicos
+
+Cuando se trabaja con coordenadas proyectadas en Colombia, las magnitudes pueden ser grandes. Para mejorar la lectura cartográfica, se puede formatear el eje usando comilla como separador de miles.
+
+```python
+import matplotlib.ticker as ticker
+
+def format_coordenadas(x, pos):
+    return "{:,.1f}".format(x).replace(",", "'")
+
+ax.xaxis.set_major_formatter(ticker.FuncFormatter(format_coordenadas))
+ax.yaxis.set_major_formatter(ticker.FuncFormatter(format_coordenadas))
+```
+
+Este formato no cambia el valor numérico de las coordenadas. Solo mejora la legibilidad de las etiquetas en la figura.
+
+# Comparación entre Shapely y OGR para Z y M
+
+| Necesidad técnica | Opción en Python | Observación |
+|---|---|---|
+| Punto 2D `XY` | `Point(x, y)` | Soporte directo. |
+| Punto 3D `XYZ` | `Point(x, y, z)` | Soporte directo mediante `has_z` y `.z`. |
+| Punto con medida `M` | No nativo en Shapely | Puede simularse usando `Z`, pero debe documentarse. |
+| Geometría `XYZM` | `ogr.CreateGeometryFromWkt("POINT ZM (...)")` | Conserva la medida `M` de forma explícita. |
+| Eventos sobre línea | `interpolate()` | Funciona con fracción normalizada o distancia absoluta. |
+| Offset lateral | `offset_curve()` | Útil para representar eventos paralelos al eje. |
+
+# Conclusiones
+
+Las dimensiones espaciales extendidas permiten superar el modelo bidimensional tradicional. La dimensión `Z` permite incorporar altitud o profundidad, mientras que la dimensión `M` permite ubicar eventos mediante medidas acumuladas sobre una línea. Esta distinción es relevante en redes viales, hidrología, acueducto, catastro de infraestructura y mantenimiento de corredores.
+
+En Python, `Shapely` resuelve bien geometrías 2D, 3D, interpolación y offset, pero no ofrece soporte nativo completo para `M`. Por esa razón, cuando se necesita una geometría `XYZM` estricta, el uso de OGR mediante WKT ISO es más adecuado. En ejercicios exploratorios puede usarse el eje `Z` como medida, pero esa decisión debe quedar declarada para evitar errores semánticos.
+
+La referenciación lineal permite modelar eventos sin cortar físicamente la geometría base. Esto mantiene la integridad del eje vial o hídrico y facilita asociar múltiples eventos puntuales o lineales a una misma red. En términos prácticos, esta técnica hace posible representar baches, señales, cambios de pavimento, peajes o tramos de mantenimiento mediante medidas de inicio y fin.

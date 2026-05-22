@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Viviana Andrea Peña Gonzalez" />
+  <title>Tarea 15 - Dimensiones Espaciales Avanzadas y Referenciación Lineal (Z, M)</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Tarea 15 - Dimensiones Espaciales Avanzadas y
+Referenciación Lineal (Z, M)</h1>
+<p class="author">Viviana Andrea Peña Gonzalez</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#introducción" id="toc-introducción"><span
+class="toc-section-number">1</span> Introducción</a></li>
+<li><a href="#dimensiones-xy-xyz-xym-y-xyzm"
+id="toc-dimensiones-xy-xyz-xym-y-xyzm"><span
+class="toc-section-number">2</span> Dimensiones XY, XYZ, XYM y
+XYZM</a></li>
+<li><a href="#creación-e-inspección-de-puntos-2d-y-3d-en-python"
+id="toc-creación-e-inspección-de-puntos-2d-y-3d-en-python"><span
+class="toc-section-number">3</span> Creación e inspección de puntos 2D y
+3D en Python</a></li>
+<li><a href="#limitación-del-eje-m-en-shapely"
+id="toc-limitación-del-eje-m-en-shapely"><span
+class="toc-section-number">4</span> Limitación del eje M en
+Shapely</a></li>
+<li><a href="#geometrías-4d-con-wkt-iso-y-ogr"
+id="toc-geometrías-4d-con-wkt-iso-y-ogr"><span
+class="toc-section-number">5</span> Geometrías 4D con WKT ISO y
+OGR</a></li>
+<li><a href="#referenciación-lineal"
+id="toc-referenciación-lineal"><span class="toc-section-number">6</span>
+Referenciación lineal</a></li>
+<li><a href="#segmentación-dinámica-y-offset-lateral"
+id="toc-segmentación-dinámica-y-offset-lateral"><span
+class="toc-section-number">7</span> Segmentación dinámica y offset
+lateral</a></li>
+<li><a href="#formato-de-coordenadas-para-mapas-técnicos"
+id="toc-formato-de-coordenadas-para-mapas-técnicos"><span
+class="toc-section-number">8</span> Formato de coordenadas para mapas
+técnicos</a></li>
+<li><a href="#comparación-entre-shapely-y-ogr-para-z-y-m"
+id="toc-comparación-entre-shapely-y-ogr-para-z-y-m"><span
+class="toc-section-number">9</span> Comparación entre Shapely y OGR para
+Z y M</a></li>
+<li><a href="#conclusiones" id="toc-conclusiones"><span
+class="toc-section-number">10</span> Conclusiones</a></li>
+</ul>
+</nav>
+<h1 data-number="1" id="introducción"><span
+class="header-section-number">1</span> Introducción</h1>
+<p>Este documento desarrolla una práctica sintética sobre dimensiones
+espaciales avanzadas y referenciación lineal. El capítulo base parte de
+una idea central: las geometrías usadas en SIG no se limitan al plano
+bidimensional <code>XY</code>. Para representar infraestructura vial,
+redes hídricas, eventos sobre rutas o fenómenos con altitud, el estándar
+Simple Features permite incorporar las dimensiones <code>Z</code> y
+<code>M</code>.</p>
+<p>La dimensión <code>Z</code> representa una cota espacial, como
+altitud o profundidad. La dimensión <code>M</code> representa una medida
+asociada al vértice, como kilometraje, tiempo de captura o abscisa
+lineal. En sistemas de infraestructura, esta medida permite ubicar
+eventos puntuales y tramos sin fragmentar físicamente la línea base.</p>
+<h1 data-number="2" id="dimensiones-xy-xyz-xym-y-xyzm"><span
+class="header-section-number">2</span> Dimensiones XY, XYZ, XYM y
+XYZM</h1>
+<p>Las combinaciones posibles son <code>XY</code>, <code>XYZ</code>,
+<code>XYM</code> y <code>XYZM</code>. La diferencia conceptual es
+importante: <code>Z</code> se interpreta como una dimensión espacial
+vertical, mientras que <code>M</code> no es una coordenada espacial,
+sino una medida paramétrica usada para referenciación lineal.</p>
+<p><img src="figures/dimensiones_xy_xyz_xym_xyzm.png" /></p>
+<p>En un proyecto vial, por ejemplo, un punto puede tener coordenadas
+planas <code>X</code> y <code>Y</code>, una elevación <code>Z</code> y
+una medida <code>M</code> correspondiente al kilometraje acumulado sobre
+el eje de la vía.</p>
+<h1 data-number="3"
+id="creación-e-inspección-de-puntos-2d-y-3d-en-python"><span
+class="header-section-number">3</span> Creación e inspección de puntos
+2D y 3D en Python</h1>
+<p>En Python, <code>Shapely</code> maneja de forma directa geometrías 2D
+y 3D. La propiedad <code>has_z</code> permite verificar si una geometría
+contiene una tercera coordenada.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shapely.geometry <span class="im">import</span> Point</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>p_2d <span class="op">=</span> Point(<span class="dv">10</span>, <span class="dv">20</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>p_3d <span class="op">=</span> Point(<span class="fl">1001200.0</span>, <span class="fl">1002300.0</span>, <span class="fl">2560.0</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Punto 2D: </span><span class="sc">{</span>p_2d<span class="sc">}</span><span class="ss"> | ¿Tiene Z?: </span><span class="sc">{</span>p_2d<span class="sc">.</span>has_z<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Punto 3D: </span><span class="sc">{</span>p_3d<span class="sc">}</span><span class="ss"> | ¿Tiene Z?: </span><span class="sc">{</span>p_3d<span class="sc">.</span>has_z<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> p_3d.has_z:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;Elevación extraída: </span><span class="sc">{</span>p_3d<span class="sc">.</span>z<span class="sc">}</span><span class="ss"> msnm&quot;</span>)</span></code></pre></div>
+<p>Salida esperada:</p>
+<pre class="text"><code>Punto 2D: POINT (10 20) | ¿Tiene Z?: False
+Punto 3D: POINT Z (1001200 1002300 2560) | ¿Tiene Z?: True
+Elevación extraída: 2560.0 msnm</code></pre>
+<h1 data-number="4" id="limitación-del-eje-m-en-shapely"><span
+class="header-section-number">4</span> Limitación del eje M en
+Shapely</h1>
+<p>Aunque <code>Shapely</code> permite crear geometrías
+<code>XYZ</code>, no maneja de forma nativa la dimensión <code>M</code>.
+Por esa razón, en ejercicios de referenciación lineal se puede usar
+temporalmente el eje <code>Z</code> como si fuera una medida
+<code>M</code>. Esta solución es práctica para análisis controlados,
+pero debe declararse para no confundir altitud con kilometraje.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shapely.geometry <span class="im">import</span> LineString</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Tramo NQS: M inicial = 1000 m, M final = 2000 m.</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>ruta_nqs <span class="op">=</span> LineString([</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1001000</span>, <span class="dv">1002000</span>, <span class="dv">1000</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1001500</span>, <span class="dv">1002500</span>, <span class="dv">2000</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>punto_interp <span class="op">=</span> ruta_nqs.interpolate(<span class="fl">0.4</span>, normalized<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(punto_interp)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(punto_interp.z)</span></code></pre></div>
+<p>Salida esperada:</p>
+<pre class="text"><code>POINT Z (1001200 1002200 1400)
+1400.0</code></pre>
+<p><img src="figures/interpolacion_lrs.png" /></p>
+<p>El punto interpolado al 40% del eje tiene una medida estimada de 1400
+m porque se ubica entre <code>M=1000</code> y <code>M=2000</code>.</p>
+<h1 data-number="5" id="geometrías-4d-con-wkt-iso-y-ogr"><span
+class="header-section-number">5</span> Geometrías 4D con WKT ISO y
+OGR</h1>
+<p>Cuando se requiere persistencia real de <code>XYZM</code>, el enfoque
+más robusto en Python es crear la geometría usando WKT ISO con el
+prefijo <code>ZM</code> y procesarla con OGR/GDAL. Este enfoque conserva
+explícitamente la altitud y la medida.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> osgeo <span class="im">import</span> ogr</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>x, y, z, m <span class="op">=</span> <span class="fl">1001200.0</span>, <span class="fl">1002300.0</span>, <span class="fl">2560.0</span>, <span class="fl">10.5</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>wkt_dinamico <span class="op">=</span> <span class="ss">f&quot;POINT ZM (</span><span class="sc">{</span>x<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>y<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>z<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>m<span class="sc">}</span><span class="ss">)&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>punto_4d <span class="op">=</span> ogr.CreateGeometryFromWkt(wkt_dinamico)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(punto_4d.ExportToIsoWkt())</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(punto_4d.GetCoordinateDimension())</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(punto_4d.IsMeasured())</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(punto_4d.GetZ(), punto_4d.GetM())</span></code></pre></div>
+<p>Salida esperada:</p>
+<pre class="text"><code>POINT ZM (1001200 1002300 2560 10.5)
+3
+1
+2560.0 10.5</code></pre>
+<p><img src="figures/punto_xyzm.png" /></p>
+<h1 data-number="6" id="referenciación-lineal"><span
+class="header-section-number">6</span> Referenciación lineal</h1>
+<p>La referenciación lineal permite ubicar eventos sobre una línea
+usando una medida acumulada. En vez de almacenar un bache, una señal o
+un tramo de mantenimiento solo por coordenadas, se registra su posición
+sobre el eje, por ejemplo <code>K1+550</code> o <code>M=1550</code>.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>m_inicio, m_fin <span class="op">=</span> <span class="dv">1000</span>, <span class="dv">2000</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>rango_m <span class="op">=</span> m_fin <span class="op">-</span> m_inicio</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Evento puntual en M=1550</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>frac_puntual <span class="op">=</span> (<span class="dv">1550</span> <span class="op">-</span> m_inicio) <span class="op">/</span> rango_m</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>punto_evento_puntual <span class="op">=</span> ruta_nqs.interpolate(frac_puntual, normalized<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Evento lineal entre M=1600 y M=1750</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>f_ini <span class="op">=</span> (<span class="dv">1600</span> <span class="op">-</span> m_inicio) <span class="op">/</span> rango_m</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>f_fin <span class="op">=</span> (<span class="dv">1750</span> <span class="op">-</span> m_inicio) <span class="op">/</span> rango_m</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>segmento_evento_lineal <span class="op">=</span> LineString([</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    ruta_nqs.interpolate(f_ini, normalized<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    ruta_nqs.interpolate(f_fin, normalized<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>])</span></code></pre></div>
+<p>La ventaja metodológica es que el eje de la vía se conserva como una
+sola geometría base. Los eventos se almacenan como registros asociados a
+medidas de inicio y fin. Esto evita duplicar o cortar la geometría
+original cada vez que aparece un nuevo atributo.</p>
+<h1 data-number="7" id="segmentación-dinámica-y-offset-lateral"><span
+class="header-section-number">7</span> Segmentación dinámica y offset
+lateral</h1>
+<p>La segmentación dinámica ubica tramos o puntos sobre un eje medido.
+Cuando el evento no ocurre exactamente sobre el eje central, puede
+representarse con un desplazamiento lateral u offset. En Shapely,
+<code>offset_curve()</code> genera una geometría paralela a una
+distancia definida.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>segmento_offset <span class="op">=</span> segmento_evento_lineal.offset_curve(<span class="dv">100</span>)</span></code></pre></div>
+<p><img src="figures/segmentacion_dinamica_offset.png" /></p>
+<p>En este ejemplo se representa un tramo principal de la NQS, un evento
+puntual en <code>M=1550</code>, un punto interpolado al 40% y un evento
+lineal entre <code>M=1600</code> y <code>M=1750</code>. El offset
+permite separar visualmente el evento de la línea base sin modificar la
+geometría vial original.</p>
+<h1 data-number="8"
+id="formato-de-coordenadas-para-mapas-técnicos"><span
+class="header-section-number">8</span> Formato de coordenadas para mapas
+técnicos</h1>
+<p>Cuando se trabaja con coordenadas proyectadas en Colombia, las
+magnitudes pueden ser grandes. Para mejorar la lectura cartográfica, se
+puede formatear el eje usando comilla como separador de miles.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.ticker <span class="im">as</span> ticker</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> format_coordenadas(x, pos):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;</span><span class="sc">{:,.1f}</span><span class="st">&quot;</span>.<span class="bu">format</span>(x).replace(<span class="st">&quot;,&quot;</span>, <span class="st">&quot;&#39;&quot;</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>ax.xaxis.set_major_formatter(ticker.FuncFormatter(format_coordenadas))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ax.yaxis.set_major_formatter(ticker.FuncFormatter(format_coordenadas))</span></code></pre></div>
+<p>Este formato no cambia el valor numérico de las coordenadas. Solo
+mejora la legibilidad de las etiquetas en la figura.</p>
+<h1 data-number="9"
+id="comparación-entre-shapely-y-ogr-para-z-y-m"><span
+class="header-section-number">9</span> Comparación entre Shapely y OGR
+para Z y M</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Necesidad técnica</th>
+<th>Opción en Python</th>
+<th>Observación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Punto 2D <code>XY</code></td>
+<td><code>Point(x, y)</code></td>
+<td>Soporte directo.</td>
+</tr>
+<tr class="even">
+<td>Punto 3D <code>XYZ</code></td>
+<td><code>Point(x, y, z)</code></td>
+<td>Soporte directo mediante <code>has_z</code> y <code>.z</code>.</td>
+</tr>
+<tr class="odd">
+<td>Punto con medida <code>M</code></td>
+<td>No nativo en Shapely</td>
+<td>Puede simularse usando <code>Z</code>, pero debe documentarse.</td>
+</tr>
+<tr class="even">
+<td>Geometría <code>XYZM</code></td>
+<td><code>ogr.CreateGeometryFromWkt("POINT ZM (...)")</code></td>
+<td>Conserva la medida <code>M</code> de forma explícita.</td>
+</tr>
+<tr class="odd">
+<td>Eventos sobre línea</td>
+<td><code>interpolate()</code></td>
+<td>Funciona con fracción normalizada o distancia absoluta.</td>
+</tr>
+<tr class="even">
+<td>Offset lateral</td>
+<td><code>offset_curve()</code></td>
+<td>Útil para representar eventos paralelos al eje.</td>
+</tr>
+</tbody>
+</table>
+<h1 data-number="10" id="conclusiones"><span
+class="header-section-number">10</span> Conclusiones</h1>
+<p>Las dimensiones espaciales extendidas permiten superar el modelo
+bidimensional tradicional. La dimensión <code>Z</code> permite
+incorporar altitud o profundidad, mientras que la dimensión
+<code>M</code> permite ubicar eventos mediante medidas acumuladas sobre
+una línea. Esta distinción es relevante en redes viales, hidrología,
+acueducto, catastro de infraestructura y mantenimiento de
+corredores.</p>
+<p>En Python, <code>Shapely</code> resuelve bien geometrías 2D, 3D,
+interpolación y offset, pero no ofrece soporte nativo completo para
+<code>M</code>. Por esa razón, cuando se necesita una geometría
+<code>XYZM</code> estricta, el uso de OGR mediante WKT ISO es más
+adecuado. En ejercicios exploratorios puede usarse el eje <code>Z</code>
+como medida, pero esa decisión debe quedar declarada para evitar errores
+semánticos.</p>
+<p>La referenciación lineal permite modelar eventos sin cortar
+físicamente la geometría base. Esto mantiene la integridad del eje vial
+o hídrico y facilita asociar múltiples eventos puntuales o lineales a
+una misma red. En términos prácticos, esta técnica hace posible
+representar baches, señales, cambios de pavimento, peajes o tramos de
+mantenimiento mediante medidas de inicio y fin.</p>
+</body>
+</html>

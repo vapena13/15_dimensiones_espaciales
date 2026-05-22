@@ -1,0 +1,6 @@
+shapely
+matplotlib
+pandas
+geopandas
+folium
+GDAL

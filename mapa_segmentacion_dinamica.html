@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Segmentación dinámica - esquema</title>
+<style>body{font-family:Arial,sans-serif;margin:28px;color:#222} svg{border:1px solid #bbb;background:#fafafa} .grid{stroke:#ddd;stroke-dasharray:4 4} .axis{stroke:#333}.route{stroke:#999;stroke-width:8;opacity:.45}.event{stroke:#6b2a8b;stroke-width:8}.offset{stroke:#d62728;stroke-width:5}.pt{fill:#ffbf00;stroke:#333}.pt2{fill:#ff7f0e;stroke:#333} text{font-size:13px}</style>
+</head><body><h1>Segmentación dinámica sobre eje vial</h1><p>Esquema interactivo sencillo para visualizar eventos puntuales y lineales ubicados por medida M sobre un eje de referencia.</p>
+<svg width="780" height="470" viewBox="0 0 780 470">
+<line x1="80" y1="390" x2="700" y2="390" class="axis"/><line x1="80" y1="390" x2="80" y2="60" class="axis"/>
+<g><line x1="160" y1="390" x2="160" y2="60" class="grid"/><line x1="280" y1="390" x2="280" y2="60" class="grid"/><line x1="400" y1="390" x2="400" y2="60" class="grid"/><line x1="520" y1="390" x2="520" y2="60" class="grid"/><line x1="640" y1="390" x2="640" y2="60" class="grid"/></g>
+<line x1="190" y1="340" x2="610" y2="90" class="route"/><line x1="442" y1="190" x2="505" y2="152" class="event"/><line x1="404" y1="126" x2="468" y2="88" class="offset"/>
+<circle cx="358" cy="240" r="8" class="pt"/><circle cx="421" cy="202" r="8" class="pt2"/>
+<text x="355" y="264">M=1400</text><text x="430" y="218">M=1550</text><text x="512" y="150">Evento lineal M=1600-1750</text><text x="470" y="88">Offset lateral</text>
+<text x="360" y="435">Este (m) - EPSG:9377</text><text x="15" y="230" transform="rotate(-90 15 230)">Norte (m) - EPSG:9377</text>
+</svg></body></html>
